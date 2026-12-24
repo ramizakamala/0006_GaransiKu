@@ -47,7 +47,7 @@ Keterangan status: **Belum**, **Proses**, **Selesai**.
 
 ## 4. Progress Mingguan (Weekly Progress)
 
-Berikut adalah linimasa pengembangan proyek GaransiKu yang direkonstruksi secara riil berdasarkan riwayat git commit pada 0006_GaransiKu (Mobile), mulai dari pertemuan 9 hingga pertemuan 16 sesuai pedoman Bagian C.
+Berikut adalah linimasa pengembangan proyek GaransiKu yang direkonstruksi secara riil berdasarkan riwayat git commit pada 0006_GaransiKu (Mobile) dan 0006_API_GaransiKu (API), mulai dari pertemuan 9 hingga pertemuan 16 sesuai pedoman Bagian C. Presentasi project dijadwalkan mulai 4 Januari 2027 sehingga implementasi aplikasi Android dilanjutkan pada pertemuan 15.
 
 📅 Pertemuan 9 (17 – 23 Nov 2026) — 0006_GaransiKu
 
@@ -57,6 +57,27 @@ Repositori belum memuat commit pada pertemuan ini; penyiapan judul dan penyusuna
 
 - **Penempatan Dokumen Perancangan** (`3acb520`): Menyusun dokumen SRS versi 0.2 beserta diagram hubungan antar-entitas dan diagram use case, kemudian menempatkan berkas PDF-nya pada folder `doc`.
 - **Struktur Repositori dan README** (`e209653`): Membuat README yang memuat deskripsi aplikasi, teknologi yang dipakai, daftar fitur beserta statusnya, dan format catatan progress mingguan.
-- **Diagram Aktivitas per Fitur** (`4720e78`): Menambahkan delapan diagram aktivitas pada Lampiran B.4 dokumen SRS beserta rujukannya pada setiap fitur di Bab 3, kemudian memperbarui berkas PDF pada folder `doc`.
+- **Diagram Aktivitas per Fitur** (`4720e78`): Menambahkan delapan diagram aktivitas pada Lampiran B.4 dokumen SRS beserta rujukannya pada setiap fitur di Bab 3, lalu memperbarui berkas PDF di folder `doc`.
 - **Penyesuaian Mekanisme Autentikasi** (`037c57d`): Menyesuaikan SRS menjadi versi 0.3 — access token tanpa masa berlaku, refresh token per sesi yang dicabut saat keluar, kolom `refresh_token` pada tabel akun, serta pembaruan diagram hubungan antar-entitas dan diagram aktivitas autentikasi.
-- **Penyesuaian Penamaan Berkas** (`2e38c17`): Mengubah nama berkas dokumen menjadi `GaransiKu_SRS_0006.pdf` pada folder `doc` dan memperbarui tautan dokumen pada README.
+- **Penyesuaian Penamaan Berkas dan Versi Dokumen** (`2e38c17`, `7e15720`): Mengubah nama berkas dokumen menjadi `GaransiKu_SRS_0006.pdf`, lalu memperbarui isi dokumen menjadi versi 0.4 beserta kamus data.
+
+📅 Pertemuan 11 (1 – 7 Des 2026) — 0006_API_GaransiKu
+
+- **Inisialisasi Kerangka Layanan** (`489e87e`, `a6f0ce3`, `93b180f`, `faa07c5`): Membuat proyek Laravel 11, menambahkan pustaka firebase/php-jwt, dan mengatur konfigurasi lingkungan serta koneksi basis data.
+- **Skema Basis Data** (`49f3a7e`, `c86f125`, `8aafb28`, `6ee2445`, `9f7c94a`): Lima migrasi tabel akun, kategori_produk, produk, dokumen, dan riwayat_servis beserta kunci tamu dan indeks.
+- **Model Data** (`0fdc985`, `02d83c7`, `646288c`, `71bb741`, `45dea5a`): Pembuatan model Akun, KategoriProduk, Produk dengan status masa garansi, Dokumen, dan RiwayatServis.
+
+📅 Pertemuan 12 (8 – 14 Des 2026) — 0006_API_GaransiKu
+
+- **Autentikasi JWT** (`e2881aa`, `4c13774`): Layanan JwtService menerbitkan access token HS256 tanpa masa berlaku dan refresh token per sesi yang disimpan sebagai hash serta dicabut saat keluar; middleware ApiAuth memeriksa keabsahan sesi.
+- **Otorisasi Peran** (`f829afb`, `b415880`): Middleware EnsureRole membatasi endpoint pengguna dan admin, dilengkapi pendaftaran rute api dan penanganan galat.
+
+📅 Pertemuan 13 (15 – 21 Des 2026) — 0006_API_GaransiKu
+
+- **Endpoint Autentikasi dan Profil** (`78aec78`, `1fc8643`): Pendaftaran, masuk, penyegaran token, keluar, serta pembacaan dan perubahan profil.
+- **Endpoint Kategori dan Produk** (`1fe76ef`, `a541ed7`): CRUDS kategori, CRUDS produk dengan pencarian dan penyaringan status, serta perhitungan tanggal berakhir garansi.
+
+📅 Pertemuan 14 (22 – 28 Des 2026) — 0006_API_GaransiKu
+
+- **Endpoint Dokumen, Riwayat Servis, dan Akun** (`128bb00`, `1973517`, `31c4314`): CRUDS dokumen garansi, CRUDS riwayat servis dengan pencarian dan penyaringan status, serta pengelolaan akun oleh admin.
+- **Data Awal dan Dokumentasi** (`3a9ca3b`, `4dc2dd7`, `c4cb400`, `cbbf48f`, `4e710c7`, `7ca5b25`): Seeder dua akun demo dan empat kategori, README berisi daftar endpoint dan cara menjalankan layanan, serta catatan progress mingguan.
