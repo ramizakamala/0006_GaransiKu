@@ -22,6 +22,15 @@ private val ColorScheme = lightColorScheme(
     surface = Color.White,
     onBackground = Color(0xFF17201E),
     onSurface = Color(0xFF17201E),
+    surfaceVariant = Color(0xFFDCE5E3),
+    onSurfaceVariant = Color(0xFF3F4947),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF1F6F4),
+    surfaceContainer = Color(0xFFECF2F0),
+    surfaceContainerHigh = Color(0xFFE4ECEA),
+    surfaceContainerHighest = Color(0xFFDDE7E5),
+    outline = Color(0xFF6F7977),
+    outlineVariant = Color(0xFFBFC9C6),
     error = Color(0xFFB3261E),
     onError = Color.White
 )
