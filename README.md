@@ -34,14 +34,14 @@ Dokumen kebutuhan perangkat lunak tersedia pada folder [`doc`](doc/GaransiKu_SRS
 
 | No | Fitur | Keterangan | Status |
 |---|---|---|---|
-| 1 | Autentikasi | Pendaftaran akun, masuk, dan pembaruan access token | Belum |
-| 2 | Otorisasi peran | Peran pengguna dan admin, pembatasan menu dan endpoint | Belum |
-| 3 | Pengelolaan kategori produk | CRUDS kategori, khusus admin | Belum |
-| 4 | Pengelolaan produk | CRUDS produk beserta pencarian dan penyaringan | Belum |
-| 5 | Dokumen garansi | Penyimpanan dan pembacaan berkas nota atau kartu garansi | Belum |
-| 6 | Riwayat servis | Pencatatan, perubahan, dan pencarian riwayat servis | Belum |
-| 7 | Status masa garansi | Perhitungan sisa masa garansi dan penanda produk yang segera berakhir | Belum |
-| 8 | Pengelolaan akun | Daftar akun, perubahan peran, dan penghapusan akun, khusus admin | Belum |
+| 1 | Autentikasi | Pendaftaran akun, masuk, dan pembaruan access token | Selesai |
+| 2 | Otorisasi peran | Peran pengguna dan admin, pembatasan menu dan endpoint | Selesai |
+| 3 | Pengelolaan kategori produk | CRUDS kategori, khusus admin | Selesai |
+| 4 | Pengelolaan produk | CRUDS produk beserta pencarian dan penyaringan | Selesai |
+| 5 | Dokumen garansi | Penyimpanan dan pembacaan berkas nota atau kartu garansi | Proses |
+| 6 | Riwayat servis | Pencatatan, perubahan, dan pencarian riwayat servis | Selesai |
+| 7 | Status masa garansi | Perhitungan sisa masa garansi dan penanda produk yang segera berakhir | Selesai |
+| 8 | Pengelolaan akun | Daftar akun, perubahan peran, dan penghapusan akun, khusus admin | Selesai |
 
 Keterangan status: **Belum**, **Proses**, **Selesai**.
 
@@ -81,3 +81,15 @@ Repositori belum memuat commit pada pertemuan ini; penyiapan judul dan penyusuna
 
 - **Endpoint Dokumen, Riwayat Servis, dan Akun** (`128bb00`, `1973517`, `31c4314`): CRUDS dokumen garansi, CRUDS riwayat servis dengan pencarian dan penyaringan status, serta pengelolaan akun oleh admin.
 - **Data Awal dan Dokumentasi** (`3a9ca3b`, `4dc2dd7`, `c4cb400`, `cbbf48f`, `4e710c7`, `7ca5b25`): Seeder dua akun demo dan empat kategori, README berisi daftar endpoint dan cara menjalankan layanan, serta catatan progress mingguan.
+
+📅 Pertemuan 15 (29 Des 2026 – 3 Jan 2027) — 0006_GaransiKu
+
+- **Komponen Antarmuka dan Rute Navigasi** (`078d8ac`): Komponen masukan berupa dropdown pilihan, lencana status, baris informasi, dan judul bagian, serta penetapan rute navigasi aplikasi.
+- **Halaman Beranda** (`a210fe0`): Ringkasan jumlah produk aktif, produk yang garansinya segera berakhir, dan produk yang telah berakhir, daftar produk mendesak, serta ringkasan kategori dan akun bagi administrator.
+- **Pengelolaan Produk** (`264c603`): Daftar produk dengan pencarian dan penyaringan status garansi, formulir penambahan dan perubahan produk beserta validasi tanggal dan durasi garansi.
+- **Detail Produk** (`c739a29`): Rincian produk beserta status masa garansi, pengelolaan dokumen nota atau kartu garansi, dan penampilan riwayat servis tiap produk.
+- **Riwayat Servis** (`9e8c3d5`): Daftar riwayat servis seluruh produk dengan pencarian dan penyaringan status, serta formulir pencatatan dan perubahan servis.
+- **Pengelolaan Kategori dan Akun** (`7425ae7`): Halaman kategori produk dan halaman akun khusus administrator untuk perubahan peran dan penghapusan akun.
+- **Profil dan Navigasi per Peran** (`62feefc`): Halaman profil dengan perubahan nama dan foto profil serta keluar sesi, penyedia ViewModel untuk seluruh halaman, navigasi bilah bawah yang berbeda antara pengguna dan administrator, dan penyesuaian skema warna.
+
+Seluruh halaman pada pertemuan ini diuji pada emulator Android 15 dengan layanan API dan basis data berjalan: masuk sebagai pengguna menampilkan Beranda, Produk, Servis, dan Profil; masuk sebagai administrator menampilkan Beranda, Kategori, Akun, dan Profil; penambahan produk melalui formulir tersimpan pada basis data dan langsung tampil pada daftar dengan status garansi yang sesuai.
