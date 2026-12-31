@@ -14,7 +14,8 @@ data class Akun(
     val nama: String = "",
     val email: String = "",
     val role: String = "pengguna",
-    val fotoProfil: String? = null
+    val fotoProfil: String? = null,
+    val createdAt: String? = null
 )
 
 data class AuthPayload(

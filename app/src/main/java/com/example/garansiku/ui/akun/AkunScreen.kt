@@ -48,6 +48,7 @@ import com.example.garansiku.ui.components.KonfirmasiDialog
 import com.example.garansiku.ui.components.KosongBox
 import com.example.garansiku.ui.components.Lencana
 import com.example.garansiku.ui.components.LoadingBox
+import com.example.garansiku.ui.components.formatTanggal
 
 @Composable
 fun AkunScreen(viewModel: AkunViewModel = viewModel(factory = PenyediaViewModel.Factory)) {
@@ -113,6 +114,11 @@ fun AkunScreen(viewModel: AkunViewModel = viewModel(factory = PenyediaViewModel.
                                         Text(akun.nama, style = MaterialTheme.typography.titleSmall)
                                         Text(
                                             akun.email,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            "Terdaftar ${formatTanggal(akun.createdAt)}",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

@@ -1,5 +1,7 @@
 package com.example.garansiku.ui.profil
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,26 +31,58 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import com.example.garansiku.data.JenisBerkas
+import com.example.garansiku.data.PenyimpananBerkas
 import com.example.garansiku.ui.PenyediaViewModel
 import com.example.garansiku.ui.components.AppTopBar
 import com.example.garansiku.ui.components.ErrorBox
 import com.example.garansiku.ui.components.InfoBaris
+import com.example.garansiku.ui.components.IsianBerkas
 import com.example.garansiku.ui.components.KonfirmasiDialog
 import com.example.garansiku.ui.components.LoadingBox
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ProfilScreen(viewModel: ProfilViewModel = viewModel(factory = PenyediaViewModel.Factory)) {
     val state by viewModel.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var konfirmasiKeluar by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sedangSalin by remember { mutableStateOf(false) }
+    var galatBerkas by remember { mutableStateOf<String?>(null) }
+
+    val pemilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            sedangSalin = true
+            galatBerkas = null
+            scope.launch {
+                val hasil = withContext(Dispatchers.IO) {
+                    PenyimpananBerkas.salin(context, JenisBerkas.PROFIL, state.akun?.id ?: 0L, uri)
+                }
+                sedangSalin = false
+                if (hasil.pesan != null) {
+                    galatBerkas = hasil.pesan
+                } else {
+                    viewModel.ubahFoto(hasil.pathBerkas)
+                }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) { viewModel.muat() }
     LaunchedEffect(state.pesan) {
@@ -92,12 +126,27 @@ fun ProfilScreen(viewModel: ProfilViewModel = viewModel(factory = PenyediaViewMo
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = akun.nama.take(1).uppercase(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            if (state.foto.isNotBlank() &&
+                                PenyimpananBerkas.ada(context, JenisBerkas.PROFIL, state.foto)
+                            ) {
+                                AsyncImage(
+                                    model = PenyimpananBerkas.berkas(
+                                        context,
+                                        JenisBerkas.PROFIL,
+                                        state.foto
+                                    ),
+                                    contentDescription = "Foto profil",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Text(
+                                    text = akun.nama.take(1).uppercase(),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(akun.nama, style = MaterialTheme.typography.titleMedium)
@@ -122,12 +171,13 @@ fun ProfilScreen(viewModel: ProfilViewModel = viewModel(factory = PenyediaViewMo
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = state.foto,
-                    onValueChange = viewModel::ubahFoto,
-                    label = { Text("Foto profil (lokasi berkas, opsional)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                IsianBerkas(
+                    label = "Foto profil (opsional)",
+                    namaBerkas = state.foto,
+                    keterangan = "JPG atau PNG, maksimal 5 MB.",
+                    sedangSalin = sedangSalin,
+                    galat = galatBerkas,
+                    onPilih = { pemilihFoto.launch(arrayOf("image/*")) }
                 )
 
                 if (state.error != null) {
