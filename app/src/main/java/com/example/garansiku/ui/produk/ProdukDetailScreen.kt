@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.garansiku.data.Dokumen
+import com.example.garansiku.data.JenisBerkas
 import com.example.garansiku.data.PenyimpananBerkas
 import com.example.garansiku.data.RiwayatServis
 import com.example.garansiku.ui.PenyediaViewModel
@@ -267,7 +268,7 @@ fun ProdukDetailScreen(
                 viewModel.hapusDokumen(hapusDokumenId)
                 if (dokumen != null) {
                     scope.launch(Dispatchers.IO) {
-                        PenyimpananBerkas.hapusDokumen(context, dokumen.pathBerkas)
+                        PenyimpananBerkas.hapus(context, JenisBerkas.DOKUMEN, dokumen.pathBerkas)
                     }
                 }
                 hapusDokumenId = 0L
@@ -385,7 +386,7 @@ private fun DialogDokumen(
         val salinan = pathBerkas
         if (salinan.isNotBlank() && salinan != pathAwal) {
             scope.launch(Dispatchers.IO) {
-                PenyimpananBerkas.hapusDokumen(context, salinan)
+                PenyimpananBerkas.hapus(context, JenisBerkas.DOKUMEN, salinan)
             }
         }
         onTutup()
@@ -397,7 +398,7 @@ private fun DialogDokumen(
             galat = null
             scope.launch {
                 val hasil = withContext(Dispatchers.IO) {
-                    PenyimpananBerkas.salinDokumen(context, produkId, uri)
+                    PenyimpananBerkas.salin(context, JenisBerkas.DOKUMEN, produkId, uri)
                 }
                 sedangSalin = false
                 if (hasil.pesan != null) {
@@ -406,7 +407,7 @@ private fun DialogDokumen(
                     val lama = pathBerkas
                     if (lama.isNotBlank() && lama != pathAwal) {
                         withContext(Dispatchers.IO) {
-                            PenyimpananBerkas.hapusDokumen(context, lama)
+                            PenyimpananBerkas.hapus(context, JenisBerkas.DOKUMEN, lama)
                         }
                     }
                     namaBerkas = hasil.namaBerkas
@@ -426,7 +427,8 @@ private fun DialogDokumen(
                     pilihan = listOf(
                         "nota" to "Nota Pembelian",
                         "kartu_garansi" to "Kartu Garansi",
-                        "sertifikat" to "Sertifikat"
+                        "sertifikat" to "Sertifikat",
+                        "lainnya" to "Lainnya"
                     ),
                     nilai = jenis,
                     onPilih = { jenis = it }

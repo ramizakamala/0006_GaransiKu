@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -17,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -123,6 +125,7 @@ fun labelJenisDokumen(jenis: String?): String = when (jenis) {
     "nota" -> "Nota Pembelian"
     "kartu_garansi" -> "Kartu Garansi"
     "sertifikat" -> "Sertifikat"
+    "lainnya" -> "Lainnya"
     else -> "-"
 }
 
@@ -130,6 +133,53 @@ fun labelStatusServis(status: String?): String = when (status) {
     "proses" -> "Dalam Proses"
     "selesai" -> "Selesai"
     else -> "-"
+}
+
+@Composable
+fun IsianBerkas(
+    label: String,
+    namaBerkas: String,
+    keterangan: String,
+    sedangSalin: Boolean,
+    galat: String?,
+    onPilih: () -> Unit
+) {
+    Column {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            if (namaBerkas.isBlank()) "Belum ada berkas dipilih." else namaBerkas,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            keterangan,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(6.dp))
+        OutlinedButton(
+            onClick = onPilih,
+            enabled = !sedangSalin,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (namaBerkas.isBlank()) "Pilih berkas" else "Ganti berkas")
+        }
+        if (sedangSalin) {
+            Spacer(Modifier.height(6.dp))
+            Text("Menyalin berkas...", style = MaterialTheme.typography.bodySmall)
+        }
+        if (galat != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                galat,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    }
 }
 
 val TanggalHariIni: String

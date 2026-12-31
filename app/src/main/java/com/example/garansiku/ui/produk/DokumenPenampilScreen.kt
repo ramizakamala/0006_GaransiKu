@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.garansiku.data.JenisBerkas
 import com.example.garansiku.data.PenyimpananBerkas
 import com.example.garansiku.ui.components.AppTopBar
 import com.example.garansiku.ui.components.KosongBox
@@ -53,7 +54,7 @@ fun DokumenPenampilScreen(
     LaunchedEffect(pathBerkas, percobaan) {
         isi = IsiDokumen()
         isi = withContext(Dispatchers.IO) {
-            val berkas = PenyimpananBerkas.berkasDokumen(context, pathBerkas)
+            val berkas = PenyimpananBerkas.berkas(context, JenisBerkas.DOKUMEN, pathBerkas)
             when {
                 !berkas.exists() -> IsiDokumen(
                     memuat = false,

@@ -5,6 +5,13 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import java.io.File
 
+enum class JenisBerkas(val folder: String, val awalan: String, val izinkanPdf: Boolean) {
+    DOKUMEN("dokumen", "dok_", true),
+    PRODUK("produk", "foto_produk_", false),
+    SERVIS("servis", "foto_servis_", false),
+    PROFIL("profil", "foto_profil_", false)
+}
+
 data class HasilSalin(
     val namaBerkas: String = "",
     val pathBerkas: String = "",
@@ -14,22 +21,25 @@ data class HasilSalin(
 object PenyimpananBerkas {
 
     private const val batasUkuran = 5L * 1024L * 1024L
-    private const val folderDokumen = "dokumen"
 
-    fun salinDokumen(context: Context, produkId: Long, uri: Uri): HasilSalin {
+    fun salin(context: Context, jenis: JenisBerkas, penanda: Long, uri: Uri): HasilSalin {
         val ekstensi = when (context.contentResolver.getType(uri)) {
             "image/jpeg", "image/jpg" -> "jpg"
             "image/png" -> "png"
             "application/pdf" -> "pdf"
-            else -> return HasilSalin(pesan = "Berkas harus berupa gambar JPG, PNG, atau PDF.")
+            else -> return HasilSalin(pesan = "Jenis berkas tidak didukung.")
         }
 
-        val folder = File(context.filesDir, folderDokumen)
+        if (ekstensi == "pdf" && !jenis.izinkanPdf) {
+            return HasilSalin(pesan = "Berkas harus berupa gambar JPG atau PNG.")
+        }
+
+        val folder = File(context.filesDir, jenis.folder)
         if (!folder.exists() && !folder.mkdirs()) {
             return HasilSalin(pesan = "Penyimpanan internal aplikasi tidak dapat digunakan.")
         }
 
-        val namaSimpan = "dok_${produkId}_${System.currentTimeMillis()}.$ekstensi"
+        val namaSimpan = "${jenis.awalan}${penanda}_${System.currentTimeMillis()}.$ekstensi"
         val tujuan = File(folder, namaSimpan)
         var jumlah = 0L
 
@@ -84,15 +94,15 @@ object PenyimpananBerkas {
         return hasil
     }
 
-    fun berkasDokumen(context: Context, namaBerkas: String): File =
-        File(File(context.filesDir, folderDokumen), namaBerkas)
+    fun berkas(context: Context, jenis: JenisBerkas, namaBerkas: String): File =
+        File(File(context.filesDir, jenis.folder), namaBerkas)
 
-    fun adaDokumen(context: Context, namaBerkas: String): Boolean =
-        namaBerkas.isNotBlank() && berkasDokumen(context, namaBerkas).exists()
+    fun ada(context: Context, jenis: JenisBerkas, namaBerkas: String): Boolean =
+        namaBerkas.isNotBlank() && berkas(context, jenis, namaBerkas).exists()
 
-    fun hapusDokumen(context: Context, namaBerkas: String) {
+    fun hapus(context: Context, jenis: JenisBerkas, namaBerkas: String) {
         if (namaBerkas.isBlank()) return
-        val berkas = berkasDokumen(context, namaBerkas)
+        val berkas = berkas(context, jenis, namaBerkas)
         if (berkas.exists()) berkas.delete()
     }
 }
