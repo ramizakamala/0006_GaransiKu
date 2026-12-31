@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,9 +22,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -31,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,6 +54,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -191,6 +201,7 @@ fun KartuProduk(produk: Produk, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProdukFormScreen(
     produkId: Long,
@@ -202,6 +213,7 @@ fun ProdukFormScreen(
     val scope = rememberCoroutineScope()
     var sedangSalin by remember { mutableStateOf(false) }
     var galatBerkas by remember { mutableStateOf<String?>(null) }
+    var bukaTanggal by remember { mutableStateOf(false) }
 
     val pemilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -274,14 +286,25 @@ fun ProdukFormScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = state.tanggal,
-                onValueChange = viewModel::ubahTanggal,
-                label = { Text("Tanggal pembelian") },
-                placeholder = { Text("yyyy-MM-dd") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = if (state.tanggal.isBlank()) "" else formatTanggal(state.tanggal),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Tanggal pembelian") },
+                    placeholder = { Text("Ketuk untuk memilih tanggal") },
+                    trailingIcon = {
+                        Icon(Icons.Filled.DateRange, contentDescription = "Pilih tanggal")
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { bukaTanggal = true }
+                )
+            }
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = state.durasi,
@@ -327,6 +350,42 @@ fun ProdukFormScreen(
                 Text(if (state.menyimpan) "Menyimpan..." else "Simpan")
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    if (bukaTanggal) {
+        val tanggalAwal = state.tanggal
+            .takeIf { it.isNotBlank() }
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.atStartOfDay(ZoneOffset.UTC)
+            ?.toInstant()
+            ?.toEpochMilli()
+        val pemilihTanggal = rememberDatePickerState(initialSelectedDateMillis = tanggalAwal)
+        DatePickerDialog(
+            onDismissRequest = { bukaTanggal = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pemilihTanggal.selectedDateMillis?.let { milis ->
+                            val dipilih = Instant.ofEpochMilli(milis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                                .toString()
+                            viewModel.ubahTanggal(dipilih)
+                        }
+                        bukaTanggal = false
+                    }
+                ) {
+                    Text("Pilih")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { bukaTanggal = false }) {
+                    Text("Batal")
+                }
+            }
+        ) {
+            DatePicker(state = pemilihTanggal)
         }
     }
 }
