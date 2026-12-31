@@ -38,7 +38,7 @@ Dokumen kebutuhan perangkat lunak tersedia pada folder [`doc`](doc/GaransiKu_SRS
 | 2 | Otorisasi peran | Peran pengguna dan admin, pembatasan menu dan endpoint | Selesai |
 | 3 | Pengelolaan kategori produk | CRUDS kategori, khusus admin | Selesai |
 | 4 | Pengelolaan produk | CRUDS produk beserta pencarian dan penyaringan | Selesai |
-| 5 | Dokumen garansi | Penyimpanan dan pembacaan berkas nota atau kartu garansi | Proses |
+| 5 | Dokumen garansi | Penyimpanan, pembacaan, dan penghapusan berkas nota, kartu garansi, sertifikat, atau dokumen lainnya | Selesai |
 | 6 | Riwayat servis | Pencatatan, perubahan, dan pencarian riwayat servis | Selesai |
 | 7 | Status masa garansi | Perhitungan sisa masa garansi dan penanda produk yang segera berakhir | Selesai |
 | 8 | Pengelolaan akun | Daftar akun, perubahan peran, dan penghapusan akun, khusus admin | Selesai |
