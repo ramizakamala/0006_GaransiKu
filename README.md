@@ -95,5 +95,6 @@ Repositori belum memuat commit pada pertemuan ini; penyiapan judul dan penyusuna
 - **Foto Produk dan Ringkasan Data** (`5cd4ef9`): Isian foto produk pada formulir produk, ringkasan jumlah dokumen dan riwayat servis pada kartu produk, serta arahan menambah produk pertama ketika daftar produk belum berisi data.
 - **Foto Bukti Servis** (`a193fe8`): Isian foto bukti pada formulir riwayat servis beserta penyalinan berkasnya ke penyimpanan internal aplikasi.
 - **Tanggal Pendaftaran dan Foto Profil** (`bcea4ae`): Penampilan tanggal pendaftaran akun pada daftar akun administrator serta pemilihan foto profil dari penyimpanan perangkat dengan avatar berbentuk bulat.
+- **Pemilihan Tanggal Pembelian** (`76de6f0`): Pengisian tanggal pembelian pada formulir produk diubah dari pengetikan manual menjadi pemilihan melalui dialog kalender, dengan nilai disimpan dalam format yyyy-MM-dd dan ditampilkan dalam format dd-MM-yyyy.
 
 Seluruh halaman pada pertemuan ini diuji pada emulator Android 15 dengan layanan API dan basis data berjalan: masuk sebagai pengguna menampilkan Beranda, Produk, Servis, dan Profil; masuk sebagai administrator menampilkan Beranda, Kategori, Akun, dan Profil; penambahan produk melalui formulir tersimpan pada basis data dan langsung tampil pada daftar dengan status garansi yang sesuai.
