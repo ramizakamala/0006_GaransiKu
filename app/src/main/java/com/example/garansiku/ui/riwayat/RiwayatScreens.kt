@@ -2,7 +2,9 @@ package com.example.garansiku.ui.riwayat
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,11 +22,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -48,6 +56,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import com.example.garansiku.data.JenisBerkas
 import com.example.garansiku.data.PenyimpananBerkas
 import com.example.garansiku.data.RiwayatServis
@@ -200,6 +211,7 @@ private fun KartuRiwayatGlobal(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RiwayatFormScreen(
     riwayatId: Long,
@@ -212,6 +224,7 @@ fun RiwayatFormScreen(
     val scope = rememberCoroutineScope()
     var sedangSalin by remember { mutableStateOf(false) }
     var galatBerkas by remember { mutableStateOf<String?>(null) }
+    var bukaTanggal by remember { mutableStateOf(false) }
 
     val pemilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -260,14 +273,25 @@ fun RiwayatFormScreen(
                 onPilih = { viewModel.ubahProduk(it.toLong()) }
             )
             Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = state.tanggal,
-                onValueChange = viewModel::ubahTanggal,
-                label = { Text("Tanggal servis") },
-                placeholder = { Text("yyyy-MM-dd") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = if (state.tanggal.isBlank()) "" else formatTanggal(state.tanggal),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Tanggal servis") },
+                    placeholder = { Text("Ketuk untuk memilih tanggal") },
+                    trailingIcon = {
+                        Icon(Icons.Filled.DateRange, contentDescription = "Pilih tanggal")
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable { bukaTanggal = true }
+                )
+            }
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = state.tempat,
@@ -327,6 +351,42 @@ fun RiwayatFormScreen(
                 Text(if (state.menyimpan) "Menyimpan..." else "Simpan")
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    if (bukaTanggal) {
+        val tanggalAwal = state.tanggal
+            .takeIf { it.isNotBlank() }
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?.atStartOfDay(ZoneOffset.UTC)
+            ?.toInstant()
+            ?.toEpochMilli()
+        val pemilihTanggal = rememberDatePickerState(initialSelectedDateMillis = tanggalAwal)
+        DatePickerDialog(
+            onDismissRequest = { bukaTanggal = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pemilihTanggal.selectedDateMillis?.let { milis ->
+                            val dipilih = Instant.ofEpochMilli(milis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                                .toString()
+                            viewModel.ubahTanggal(dipilih)
+                        }
+                        bukaTanggal = false
+                    }
+                ) {
+                    Text("Pilih")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { bukaTanggal = false }) {
+                    Text("Batal")
+                }
+            }
+        ) {
+            DatePicker(state = pemilihTanggal)
         }
     }
 }
