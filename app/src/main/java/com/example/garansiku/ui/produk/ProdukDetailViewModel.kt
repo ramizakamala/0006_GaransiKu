@@ -21,7 +21,8 @@ data class DetailProdukState(
     val loading: Boolean = true,
     val error: String? = null,
     val pesan: String? = null,
-    val terhapus: Boolean = false
+    val terhapus: Boolean = false,
+    val kunciDokumen: String = ""
 )
 
 class ProdukDetailViewModel(private val repository: GaransiRepository) : ViewModel() {
@@ -34,7 +35,8 @@ class ProdukDetailViewModel(private val repository: GaransiRepository) : ViewMod
         viewModelScope.launch {
             repository.detailProduk(produkId)
                 .onSuccess { produk ->
-                    val dokumen = repository.dokumen(produkId).getOrDefault(emptyList())
+                    val dokumen = repository.dokumen(produkId, _state.value.kunciDokumen)
+                        .getOrDefault(emptyList())
                     val riwayat = repository.riwayatServis(produkId = produkId).getOrDefault(emptyList())
                     _state.value = _state.value.copy(
                         produk = produk,
@@ -102,6 +104,16 @@ class ProdukDetailViewModel(private val repository: GaransiRepository) : ViewMod
             }.onFailure { e ->
                 _state.value = _state.value.copy(pesan = e.message)
             }
+        }
+    }
+
+    fun cariDokumen(kunci: String) {
+        val produkId = _state.value.produkId
+        _state.value = _state.value.copy(kunciDokumen = kunci)
+        viewModelScope.launch {
+            repository.dokumen(produkId, kunci)
+                .onSuccess { _state.value = _state.value.copy(dokumen = it) }
+                .onFailure { e -> _state.value = _state.value.copy(pesan = e.message) }
         }
     }
 
