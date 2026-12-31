@@ -22,6 +22,7 @@ data class FormProdukState(
     val tanggal: String = "",
     val durasi: String = "",
     val catatan: String = "",
+    val foto: String = "",
     val loading: Boolean = true,
     val menyimpan: Boolean = false,
     val error: String? = null,
@@ -57,6 +58,7 @@ class ProdukFormViewModel(private val repository: GaransiRepository) : ViewModel
                         tanggal = produk.tanggalPembelian.take(10),
                         durasi = produk.durasiGaransiBulan.toString(),
                         catatan = produk.catatan.orEmpty(),
+                        foto = produk.fotoProduk.orEmpty(),
                         loading = false
                     )
                 }
@@ -94,6 +96,10 @@ class ProdukFormViewModel(private val repository: GaransiRepository) : ViewModel
         _state.value = _state.value.copy(catatan = catatan)
     }
 
+    fun ubahFoto(foto: String) {
+        _state.value = _state.value.copy(foto = foto)
+    }
+
     fun simpan() {
         val s = _state.value
         if (s.kategoriId == 0L) {
@@ -121,7 +127,8 @@ class ProdukFormViewModel(private val repository: GaransiRepository) : ViewModel
             nomorSeri = s.nomorSeri.trim().ifBlank { null },
             tanggalPembelian = s.tanggal.trim(),
             durasiGaransiBulan = durasi,
-            catatan = s.catatan.trim().ifBlank { null }
+            catatan = s.catatan.trim().ifBlank { null },
+            fotoProduk = s.foto.trim().ifBlank { null }
         )
 
         _state.value = s.copy(menyimpan = true, error = null)

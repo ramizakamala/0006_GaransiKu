@@ -1,5 +1,7 @@
 package com.example.garansiku.ui.produk
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,18 +35,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.example.garansiku.data.JenisBerkas
+import com.example.garansiku.data.PenyimpananBerkas
 import com.example.garansiku.data.Produk
 import com.example.garansiku.ui.PenyediaViewModel
 import com.example.garansiku.ui.components.AppTopBar
 import com.example.garansiku.ui.components.ErrorBox
 import com.example.garansiku.ui.components.KosongBox
+import com.example.garansiku.ui.components.IsianBerkas
 import com.example.garansiku.ui.components.LoadingBox
 import com.example.garansiku.ui.components.PilihanDropdown
 import com.example.garansiku.ui.components.StatusGaransiBadge
@@ -105,7 +118,13 @@ fun ProdukScreen(
                     message = state.error.orEmpty(),
                     onRetry = { viewModel.muat() }
                 )
-                state.daftar.isEmpty() -> KosongBox("Belum ada produk yang sesuai.")
+                state.daftar.isEmpty() -> KosongBox(
+                    if (state.query.isBlank() && state.status.isBlank()) {
+                        "Belum ada produk. Tekan tombol Tambah untuk mencatat produk pertama."
+                    } else {
+                        "Belum ada produk yang sesuai."
+                    }
+                )
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
@@ -162,6 +181,12 @@ fun KartuProduk(produk: Produk, onClick: () -> Unit) {
                 "Garansi sampai ${formatTanggal(produk.tanggalBerakhirGaransi)}",
                 style = MaterialTheme.typography.bodySmall
             )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                "${produk.jumlahDokumen ?: 0} dokumen • ${produk.jumlahRiwayatServis ?: 0} riwayat servis",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -173,6 +198,28 @@ fun ProdukFormScreen(
     viewModel: ProdukFormViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sedangSalin by remember { mutableStateOf(false) }
+    var galatBerkas by remember { mutableStateOf<String?>(null) }
+
+    val pemilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            sedangSalin = true
+            galatBerkas = null
+            scope.launch {
+                val hasil = withContext(Dispatchers.IO) {
+                    PenyimpananBerkas.salin(context, JenisBerkas.PRODUK, produkId, uri)
+                }
+                sedangSalin = false
+                if (hasil.pesan != null) {
+                    galatBerkas = hasil.pesan
+                } else {
+                    viewModel.ubahFoto(hasil.pathBerkas)
+                }
+            }
+        }
+    }
 
     LaunchedEffect(produkId) { viewModel.muat(produkId) }
     LaunchedEffect(state.selesai) { if (state.selesai) onSelesai() }
@@ -251,6 +298,15 @@ fun ProdukFormScreen(
                 label = { Text("Catatan (opsional)") },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(12.dp))
+            IsianBerkas(
+                label = "Foto produk (opsional)",
+                namaBerkas = state.foto,
+                keterangan = "JPG atau PNG, maksimal 5 MB.",
+                sedangSalin = sedangSalin,
+                galat = galatBerkas,
+                onPilih = { pemilihFoto.launch(arrayOf("image/*")) }
             )
 
             if (state.error != null) {
