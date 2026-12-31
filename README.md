@@ -91,5 +91,6 @@ Repositori belum memuat commit pada pertemuan ini; penyiapan judul dan penyusuna
 - **Riwayat Servis** (`9e8c3d5`): Daftar riwayat servis seluruh produk dengan pencarian dan penyaringan status, serta formulir pencatatan dan perubahan servis.
 - **Pengelolaan Kategori dan Akun** (`7425ae7`): Halaman kategori produk dan halaman akun khusus administrator untuk perubahan peran dan penghapusan akun.
 - **Profil dan Navigasi per Peran** (`62feefc`): Halaman profil dengan perubahan nama dan foto profil serta keluar sesi, penyedia ViewModel untuk seluruh halaman, navigasi bilah bawah yang berbeda antara pengguna dan administrator, dan penyesuaian skema warna.
+- **Penyimpanan Berkas Aplikasi** (`6b64a27`): Penyalinan berkas pilihan pengguna dari penyimpanan perangkat ke empat direktori internal aplikasi, yaitu dokumen, produk, servis, dan profil, dengan batas ukuran 5 MB serta pemeriksaan jenis berkas, ditambah pilihan jenis dokumen lainnya pada basis data dan validasi permintaan.
 
 Seluruh halaman pada pertemuan ini diuji pada emulator Android 15 dengan layanan API dan basis data berjalan: masuk sebagai pengguna menampilkan Beranda, Produk, Servis, dan Profil; masuk sebagai administrator menampilkan Beranda, Kategori, Akun, dan Profil; penambahan produk melalui formulir tersimpan pada basis data dan langsung tampil pada daftar dengan status garansi yang sesuai.
