@@ -65,6 +65,7 @@ data class FormRiwayatState(
     val keluhan: String = "",
     val tindakan: String = "",
     val status: String = "proses",
+    val foto: String = "",
     val loading: Boolean = true,
     val menyimpan: Boolean = false,
     val error: String? = null,
@@ -99,6 +100,7 @@ class RiwayatFormViewModel(private val repository: GaransiRepository) : ViewMode
                 keluhan = riwayat.keluhan,
                 tindakan = riwayat.tindakan.orEmpty(),
                 status = riwayat.status,
+                foto = riwayat.fotoBukti.orEmpty(),
                 loading = false
             )
         }
@@ -126,6 +128,10 @@ class RiwayatFormViewModel(private val repository: GaransiRepository) : ViewMode
 
     fun ubahStatus(nilai: String) {
         _state.value = _state.value.copy(status = nilai)
+    }
+
+    fun ubahFoto(nilai: String) {
+        _state.value = _state.value.copy(foto = nilai)
     }
 
     fun simpan() {
@@ -157,7 +163,8 @@ class RiwayatFormViewModel(private val repository: GaransiRepository) : ViewMode
                         tempatServis = s.tempat.trim(),
                         keluhan = s.keluhan.trim(),
                         tindakan = s.tindakan.trim().ifBlank { null },
-                        status = s.status
+                        status = s.status,
+                        fotoBukti = s.foto.trim().ifBlank { null }
                     )
                 )
             } else {
@@ -168,7 +175,8 @@ class RiwayatFormViewModel(private val repository: GaransiRepository) : ViewMode
                         tempatServis = s.tempat.trim(),
                         keluhan = s.keluhan.trim(),
                         tindakan = s.tindakan.trim().ifBlank { null },
-                        status = s.status
+                        status = s.status,
+                        fotoBukti = s.foto.trim().ifBlank { null }
                     )
                 )
             }

@@ -1,5 +1,7 @@
 package com.example.garansiku.ui.riwayat
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,13 +39,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.garansiku.data.JenisBerkas
+import com.example.garansiku.data.PenyimpananBerkas
 import com.example.garansiku.data.RiwayatServis
 import com.example.garansiku.ui.PenyediaViewModel
 import com.example.garansiku.ui.components.AppTopBar
@@ -51,10 +57,14 @@ import com.example.garansiku.ui.components.ErrorBox
 import com.example.garansiku.ui.components.KonfirmasiDialog
 import com.example.garansiku.ui.components.KosongBox
 import com.example.garansiku.ui.components.Lencana
+import com.example.garansiku.ui.components.IsianBerkas
 import com.example.garansiku.ui.components.LoadingBox
 import com.example.garansiku.ui.components.PilihanDropdown
 import com.example.garansiku.ui.components.formatTanggal
 import com.example.garansiku.ui.components.labelStatusServis
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun RiwayatScreen(
@@ -198,6 +208,28 @@ fun RiwayatFormScreen(
     viewModel: RiwayatFormViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var sedangSalin by remember { mutableStateOf(false) }
+    var galatBerkas by remember { mutableStateOf<String?>(null) }
+
+    val pemilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            sedangSalin = true
+            galatBerkas = null
+            scope.launch {
+                val hasil = withContext(Dispatchers.IO) {
+                    PenyimpananBerkas.salin(context, JenisBerkas.SERVIS, riwayatId, uri)
+                }
+                sedangSalin = false
+                if (hasil.pesan != null) {
+                    galatBerkas = hasil.pesan
+                } else {
+                    viewModel.ubahFoto(hasil.pathBerkas)
+                }
+            }
+        }
+    }
 
     LaunchedEffect(riwayatId, produkId) { viewModel.muat(riwayatId, produkId) }
     LaunchedEffect(state.selesai) { if (state.selesai) onSelesai() }
@@ -266,6 +298,15 @@ fun RiwayatFormScreen(
                 pilihan = listOf("proses" to "Dalam Proses", "selesai" to "Selesai"),
                 nilai = state.status,
                 onPilih = { viewModel.ubahStatus(it) }
+            )
+            Spacer(Modifier.height(12.dp))
+            IsianBerkas(
+                label = "Foto bukti servis (opsional)",
+                namaBerkas = state.foto,
+                keterangan = "JPG atau PNG, maksimal 5 MB.",
+                sedangSalin = sedangSalin,
+                galat = galatBerkas,
+                onPilih = { pemilihFoto.launch(arrayOf("image/*")) }
             )
 
             if (state.error != null) {
