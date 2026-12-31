@@ -1,5 +1,7 @@
 package com.example.garansiku.ui.nav
 
+import android.net.Uri
+
 object Rute {
     const val BERANDA = "beranda"
     const val PRODUK = "produk"
@@ -7,6 +9,7 @@ object Rute {
     const val PRODUK_FORM = "produk/form?produkId={produkId}"
     const val RIWAYAT = "riwayat"
     const val RIWAYAT_FORM = "riwayat/form?riwayatId={riwayatId}&produkId={produkId}"
+    const val DOKUMEN = "dokumen?nama={nama}&path={path}"
     const val KATEGORI = "kategori"
     const val AKUN = "akun"
     const val PROFIL = "profil"
@@ -20,4 +23,7 @@ object Rute {
 
     fun formRiwayat(riwayatId: Long = 0, produkId: Long = 0): String =
         "riwayat/form?riwayatId=$riwayatId&produkId=$produkId"
+
+    fun dokumen(nama: String, path: String): String =
+        "dokumen?nama=${Uri.encode(nama)}&path=${Uri.encode(path)}"
 }

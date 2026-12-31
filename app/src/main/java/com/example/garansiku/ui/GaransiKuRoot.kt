@@ -41,6 +41,7 @@ import com.example.garansiku.ui.beranda.BerandaScreen
 import com.example.garansiku.ui.components.LoadingBox
 import com.example.garansiku.ui.kategori.KategoriScreen
 import com.example.garansiku.ui.nav.Rute
+import com.example.garansiku.ui.produk.DokumenPenampilScreen
 import com.example.garansiku.ui.produk.ProdukDetailScreen
 import com.example.garansiku.ui.produk.ProdukFormScreen
 import com.example.garansiku.ui.produk.ProdukScreen
@@ -176,7 +177,27 @@ private fun AreaUtama(role: String) {
                     onTambahRiwayat = { nav.navigate(Rute.formRiwayat(produkId = it)) },
                     onUbahRiwayat = { riwayatId, produkId ->
                         nav.navigate(Rute.formRiwayat(riwayatId = riwayatId, produkId = produkId))
+                    },
+                    onBukaDokumen = { nama, path -> nav.navigate(Rute.dokumen(nama, path)) }
+                )
+            }
+            composable(
+                route = Rute.DOKUMEN,
+                arguments = listOf(
+                    navArgument("nama") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                    navArgument("path") {
+                        type = NavType.StringType
+                        defaultValue = ""
                     }
+                )
+            ) { entriDokumen ->
+                DokumenPenampilScreen(
+                    namaBerkas = entriDokumen.arguments?.getString("nama").orEmpty(),
+                    pathBerkas = entriDokumen.arguments?.getString("path").orEmpty(),
+                    onKembali = { nav.popBackStack() }
                 )
             }
             composable(
